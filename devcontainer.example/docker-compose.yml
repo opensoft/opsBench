@@ -5,7 +5,25 @@ services:
     init: true
     image: ops-bench:${USER}
     container_name: ops-bench
-    command: ["/bin/bash", "-c", 'sudo install -d -m 0700 -o "$$(id -u)" -g "$$(id -g)" "$$HOME/.workbenches-history" && if [ -f "$$HOME/.workbenches-history/.zsh_history" ]; then sudo chown "$$(id -u):$$(id -g)" "$$HOME/.workbenches-history/.zsh_history"; fi && exec sleep infinity']
+    # When the workspace projects mount is present, linked Git
+    # worktrees can also refer to it through the developer's home directory.
+    command:
+      - /bin/bash
+      - -ec
+      - |
+        projects=/workspace/projects
+        if [[ -d "$$projects" && ! "$$HOME/projects" -ef "$$projects" ]]; then
+          if [[ -e "$$HOME/projects" || -L "$$HOME/projects" ]]; then
+            echo "Cannot use $$HOME/projects for Git worktrees. Existing path differs from $$projects." >&2
+            exit 1
+          fi
+          ln -sT -- "$$projects" "$$HOME/projects"
+        fi
+        sudo install -d -m 0700 -o "$$(id -u)" -g "$$(id -g)" "$$HOME/.workbenches-history"
+        if [ -f "$$HOME/.workbenches-history/.zsh_history" ]; then
+          sudo chown "$$(id -u):$$(id -g)" "$$HOME/.workbenches-history/.zsh_history"
+        fi
+        exec sleep infinity
     volumes:
       - opsbench-zshhistory:/home/${USER}/.workbenches-history
       - ../:/workspace:cached

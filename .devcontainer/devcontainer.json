@@ -3,6 +3,7 @@
     "initializeCommand": "mkdir -p \"${localEnv:HOME}/.claude-profiles\" \"${localEnv:HOME}/.chatgpt-profiles\" && bash \"${localWorkspaceFolder}/../../scripts/prepare-bench-start.sh\" --container ops-bench --base ops-bench:latest --user \"${localEnv:USER}\" --project sys-benches --service ops-bench",
     "dockerComposeFile": "docker-compose.yml",
     "service": "ops-bench",
+    "overrideCommand": false,
     "shutdownAction": "stopCompose",
     "customizations": {
         "vscode": {
